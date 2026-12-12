@@ -1,0 +1,7 @@
+# Hallucination evaluation
+
+The included evaluation measures deterministic decision correctness on five authored fixture cases. It is not a live LLM comparison, human source-entailment study, or broad benchmark. A zero unsupported-assertion count for deterministic labels must not be generalized to model behavior.
+
+Metrics for a larger labelled set: unsupported assertion rate = unsupported material claims / material claims; evidence coverage = supported claims / material claims; entity/relationship hallucination rate = nonexistent generated entities/edges divided by generated entities/edges; decision correctness = correct decisions / labelled scenarios; context completeness = required facts retrieved / required facts; abstention recall/precision measured against labelled missing, stale, or conflicting cases. Citation precision requires source-level human review.
+
+Research informs the design: TruthfulQA motivates false-premise probes; HaluEval motivates unsupported/fabricated content cases; SelfCheckGPT is only a consistency signal, not truth; RAGAS motivates context relevance and faithfulness; ARES motivates separate retrieval/answer evaluation. References: [TruthfulQA](https://aclanthology.org/2022.acl-long.229/), [HaluEval](https://aclanthology.org/2023.emnlp-main.397/), [SelfCheckGPT](https://aclanthology.org/2023.emnlp-main.557/), [RAGAS](https://arxiv.org/abs/2309.15217), [ARES](https://aclanthology.org/2024.naacl-long.20/).

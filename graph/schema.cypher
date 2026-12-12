@@ -1,0 +1,15 @@
+CREATE CONSTRAINT vulnerability_id IF NOT EXISTS FOR (n:Vulnerability) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT package_id IF NOT EXISTS FOR (n:Package) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT repository_id IF NOT EXISTS FOR (n:SoftwareRepository) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT dependency_id IF NOT EXISTS FOR (n:DependencyOccurrence) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT evidence_id IF NOT EXISTS FOR (n:Evidence) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT service_id IF NOT EXISTS FOR (n:Service) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT manifest_id IF NOT EXISTS FOR (n:Manifest) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_snapshot_id IF NOT EXISTS FOR (n:GraphSnapshot) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT claim_id IF NOT EXISTS FOR (n:Claim) REQUIRE n.id IS UNIQUE;
+CREATE INDEX vulnerability_cve IF NOT EXISTS FOR (n:Vulnerability) ON (n.cve_id);
+CREATE INDEX dependency_lookup IF NOT EXISTS FOR (n:DependencyOccurrence) ON (n.ecosystem, n.name, n.version);
+CREATE INDEX package_lookup IF NOT EXISTS FOR (n:Package) ON (n.ecosystem, n.name);
+CREATE INDEX service_path IF NOT EXISTS FOR (n:Service) ON (n.path);
+CREATE INDEX graph_snapshot_repo_checked IF NOT EXISTS FOR (n:GraphSnapshot) ON (n.repository_id, n.last_checked_at);
+CREATE INDEX assessment_verdict IF NOT EXISTS FOR (n:ExposureAssessment) ON (n.verdict);

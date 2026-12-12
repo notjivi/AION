@@ -1,0 +1,6 @@
+@prefix aion: <https://aion.example/ontology/1.0#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+aion:EvidenceShape a sh:NodeShape ; sh:targetClass aion:Evidence ; sh:property [ sh:path aion:sourceHash ; sh:minCount 1 ] ; sh:property [ sh:path aion:recordedFrom ; sh:minCount 1 ; sh:datatype xsd:dateTime ] .
+aion:ClaimShape a sh:NodeShape ; sh:targetClass aion:Claim ; sh:property [ sh:path aion:validationStatus ; sh:minCount 1 ] ; sh:property [ sh:path aion:SUPPORTED_BY ; sh:minCount 1 ; sh:class aion:Evidence ] .
+aion:VulnerabilityTriggerShape a sh:NodeShape ; sh:targetClass aion:Vulnerability ; sh:property [ sh:path aion:HAS_TRIGGER ; sh:class aion:Trigger ] .

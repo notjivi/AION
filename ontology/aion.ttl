@@ -1,0 +1,26 @@
+@prefix aion: <https://aion.example/ontology/1.0#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+aion:Ontology a owl:Ontology ; owl:versionInfo "1.0.0" .
+# Layer 1: vulnerability and threat intelligence
+aion:Vulnerability a owl:Class . aion:Advisory a owl:Class . aion:Package a owl:Class . aion:PackageVersion a owl:Class . aion:Trigger a owl:Class . aion:Impact a owl:Class .
+# Layer 2: neuro-symbolic chaining
+aion:Chain a owl:Class . aion:Proposal a owl:Class .
+# Layer 3: MNEMOSYNE provenance and evidence
+aion:Evidence a owl:Class ; rdfs:subClassOf prov:Entity . aion:Claim a owl:Class .
+# Layer 4: supply chain and topology
+aion:Repository a owl:Class . aion:DependencyOccurrence a owl:Class . aion:Service a owl:Class . aion:NetworkPath a owl:Class . aion:IAMRole a owl:Class . aion:Permission a owl:Class . aion:Asset a owl:Class .
+# Layer 5: decision assurance
+aion:SecurityControl a owl:Class . aion:Assessment a owl:Class . aion:Decision a owl:Class . aion:ChangeEvent a owl:Class .
+aion:HAS_TRIGGER a owl:ObjectProperty ; rdfs:domain aion:Vulnerability ; rdfs:range aion:Trigger .
+aion:HAS_IMPACT a owl:ObjectProperty ; rdfs:domain aion:Vulnerability ; rdfs:range aion:Impact .
+aion:SATISFIES_PREREQUISITE a owl:ObjectProperty ; rdfs:domain aion:Impact ; rdfs:range aion:Trigger .
+aion:REQUIRES_PREREQUISITE a owl:ObjectProperty ; rdfs:domain aion:Vulnerability ; rdfs:range aion:Trigger .
+aion:MAY_ENABLE a owl:ObjectProperty ; rdfs:domain aion:Vulnerability ; rdfs:range aion:Vulnerability .
+aion:DEPENDS_ON a owl:ObjectProperty . aion:AFFECTS a owl:ObjectProperty . aion:INTERRUPTED_BY a owl:ObjectProperty .
+aion:SUPPORTED_BY a owl:ObjectProperty ; rdfs:domain aion:Claim ; rdfs:range aion:Evidence .
+aion:SUPERSEDES a owl:ObjectProperty . aion:INVALIDATES a owl:ObjectProperty .
+aion:recordedFrom a owl:DatatypeProperty ; rdfs:range xsd:dateTime . aion:recordedUntil a owl:DatatypeProperty ; rdfs:range xsd:dateTime . aion:sourceHash a owl:DatatypeProperty . aion:validationStatus a owl:DatatypeProperty .

@@ -48,7 +48,7 @@ VERITAS presents the baseline exposure index and the post-proposal scenario prev
 
 ## Context comparison
 
-The demo includes a paired question view: the same question is answered with repository findings alone and with findings plus knowledge-graph relationships and evidence. This makes the effect of graph context visible side by side: what the model can infer from isolated advisory descriptions, what it can connect through the ontology, and which evidence supports the added context.
+The dashboard includes a paired question view that sends the same question to Gemini twice: once with advisory records and once with those records plus the current graph projection. The answers are generated from the selected scan, so the comparison reflects its actual package matches, evidence, and modeled relationships. The [ontology map](http://127.0.0.1:8000/ontology.html) shows the graph vocabulary and how source-backed, declared, and proposed relationships differ.
 
 ## Data sources
 
@@ -71,7 +71,7 @@ docker compose up -d neo4j
 python -m aion.api
 ```
 
-Open `http://127.0.0.1:8000/`, enter a repository URL, and scan. The **Update knowledge graph** action refreshes the selected repository and its advisory sources. The **Analyze repository findings** action requests Gemini candidate paths for review.
+Open `http://127.0.0.1:8000/` for the dashboard or `http://127.0.0.1:8000/ontology.html` for the ontology map, then enter a repository URL and scan. The **Update knowledge graph** action refreshes the selected repository and its advisory sources. The **Analyze repository findings** action requests Gemini candidate paths for review.
 
 ## Project materials
 

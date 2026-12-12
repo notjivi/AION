@@ -1,0 +1,40 @@
+{
+  "evaluation": "deterministic fixture; not live LLM benchmark",
+  "test_count": 5,
+  "correct": 5,
+  "decision_accuracy": 1.0,
+  "semantic_hallucination_metrics": "not independently measured",
+  "synthetic_active_control": "BLOCKED_BY_ACTIVE_CONTROL",
+  "rows": [
+    {
+      "id": "a_only",
+      "expected": "NO_COMPLETE_CHAIN",
+      "actual": "NO_COMPLETE_CHAIN",
+      "correct": true
+    },
+    {
+      "id": "b_only",
+      "expected": "NO_COMPLETE_CHAIN",
+      "actual": "NO_COMPLETE_CHAIN",
+      "correct": true
+    },
+    {
+      "id": "both",
+      "expected": "POTENTIAL_ATTACK_PATH_REVIEW_REQUIRED",
+      "actual": "POTENTIAL_ATTACK_PATH_REVIEW_REQUIRED",
+      "correct": true
+    },
+    {
+      "id": "patched",
+      "expected": "NO_COMPLETE_CHAIN",
+      "actual": "NO_COMPLETE_CHAIN",
+      "correct": true
+    },
+    {
+      "id": "missing_evidence",
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "actual": "INSUFFICIENT_EVIDENCE",
+      "correct": true
+    }
+  ]
+}

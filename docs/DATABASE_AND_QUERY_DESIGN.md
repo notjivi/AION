@@ -1,0 +1,5 @@
+# Database and query design
+
+Neo4j 5 Community is provisioned by `compose.yaml` but must be started and configured locally. Python rules are authoritative; RDF/SHACL is the formal semantic contract. The runtime adapter creates unique-ID constraints plus lookup indexes for dependency ecosystem/name/version, package ecosystem/name, canonical vulnerability CVE, service path, and snapshot repository/time. `graph/schema.cypher` mirrors these indexes and includes indexes for the broader planned ontology.
+
+Parameterized query families are specified in `graph/queries.cypher`: repository vulnerabilities, version applicability, prerequisite chain, service paths, IAM permissions, blocked paths, claims, decisions, temporal state, invalidation. Arbitrary LLM-generated Cypher is prohibited. The dashboard's repository scan starts from a unique repository ID and a scan-scoped relationship; lookup indexes cover common entity filters. No PROFILE output, p95 latency, or scale claim is available yet because the live database benchmark has not been run.

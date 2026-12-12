@@ -1,0 +1,1 @@
+{"mode":"offline_fixture","live_model":false,"seed":0,"baselines":{"without_kg":"not_run","vector_only":"not_run"},"dataset":"test_data.json"}
