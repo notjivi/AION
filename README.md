@@ -2,87 +2,77 @@
 
 **Ontology-governed, evidence-led software supply-chain security assurance.**
 
-AION models repository dependencies, vulnerability advisories, evidence, and declared component paths as a knowledge graph. Deterministic rules handle source normalization, package/version matching, provenance checks, and baseline scoring. Gemini can suggest possible relationships between known findings, but those suggestions remain quarantined for review.
+AION connects repository dependencies, vulnerability advisories, supporting evidence, and component paths in a knowledge graph. Deterministic rules structure and validate the evidence context; Gemini explores possible relationships among known findings; VERITAS shows how those relationships can change risk and mitigation priorities.
 
-> **Repository note:** This README is being published as the first file in `notjivi/AION`. The GitHub repository will contain this overview only; the runnable prototype source tree and evaluation artifacts remain in the original project folder and are not part of that upload.
+## Domain
 
-## Domain and problem
-
-The prototype focuses on software supply-chain security. A package advisory is useful only when it is connected to its context: which repository and manifest declared the package, which version is present, which source supports the advisory match, and what component paths are documented. The graph makes those relationships explicit so an agent can receive bounded, traceable context rather than relying only on free-form model memory.
+Software supply-chain security is relational: a package occurs in a manifest at a particular version, that version may match an advisory, and the package belongs to a component within a repository. Documented paths between components add the context needed to reason about downstream impact. A knowledge graph makes these entities and relationships available as structured context for an agent.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     GH[GitHub repository] --> M[Manifest and topology ingestion]
-    M --> O[OSV exact-version advisory matching]
+    M --> O[OSV exact-version matching]
     O --> N[NVD CVE enrichment]
-    O --> G[Ontology-shaped graph]
+    O --> G[Ontology-shaped knowledge graph]
     N --> G
-    G --> DB[(Neo4j, optional)]
-    G --> C[Bounded evidence context]
-    C --> L[Gemini candidate proposals]
-    L --> Q[Canonical ID and evidence gates]
-    Q --> H[Quarantined MAY_ENABLE hypotheses]
-    H --> R[Scenario risk preview and human review]
+    G --> DB[(Neo4j)]
+    G --> C[Evidence-grounded context]
+    C --> AI[Gemini relationship analysis]
+    AI --> V[Ontology and evidence validation]
+    V --> H[Reviewable candidate paths]
+    H --> R[Risk impact and mitigation]
 ```
 
-The prototype graph includes:
+The graph organizes:
 
-- Repository ? component folder ? manifest ? dependency occurrence ? normalized package.
-- Exact package/version occurrence ? advisory match ? source evidence.
-- Explicit component reachability from `infra_topology.json` or `aion_scenario.json`.
-- Gemini-proposed CVE-to-CVE `MAY_ENABLE` links, kept separate from trusted facts.
+- Repository ? component folder ? manifest ? dependency occurrence ? package.
+- Exact package/version occurrence ? advisory ? source evidence.
+- Component-to-component reachability paths and their relationship labels.
+- Vulnerability-to-vulnerability `MAY_ENABLE` proposals with evidence and review state.
 
-`CAN_REACH` means the topology file declares a path. It is not network telemetry and does not prove a production route. A dependency manifest alone never creates a component-to-component flow.
+The ontology provides the vocabulary for repositories, components, manifests, packages, vulnerabilities, evidence, paths, claims, controls, and decisions. Query-specific context is assembled from those graph relationships and source identifiers.
 
-## Update lifecycle
+## Evidence and update flow
 
-The **Update knowledge graph** action re-reads the selected GitHub branch and manifests, checks exact dependency versions against OSV, and enriches CVE IDs returned by OSV with NVD records. It reports repository/source status and the changes observed since the previous scan. Neo4j persistence is optional; the dashboard labels its in-memory projection when Neo4j is unavailable.
+A repository scan reads supported dependency manifests and topology metadata. Exact dependency versions are checked against OSV; matching CVE records are enriched with NVD information. A user-triggered graph update rereads the selected branch, compares source state, and presents changes with source status and a snapshot identifier. Neo4j stores the graph when configured.
 
-NVD data enriches a CVE record; it does not establish that a particular package version is affected. The prototype refresh is user-triggered. It is not an unattended webhook service or a durable event/archive system. The previous-scan comparison currently lives in process memory.
+A `CAN_REACH` edge carries its label and source metadata. It represents a modeled component path and is included as context for analysis. `AFFECTED_BY` is grounded in the exact package/version advisory match, while `SUPPORTED_BY` connects the claim to evidence.
 
-## Determinism and model boundary
+## Gemini and VERITAS
 
-For fixed source responses and configuration, manifest normalization, exact-match filtering, ontology gates, graph projection, and the displayed baseline formula are deterministic. Gemini wording and proposed relationships remain probabilistic. The model may only propose links among known findings and supplied evidence identifiers; it cannot write trusted graph facts automatically.
+Gemini receives a bounded context containing known findings, affected dependency occurrences, component paths, and evidence identifiers. It proposes candidate relationships; validation checks entity identity, allowed relationship type, and supporting evidence. Proposals remain reviewable paths with explicit labels and do not silently replace established graph facts.
 
-The relative exposure index is an uncalibrated prioritization aid, not CVSS, probability, exploitability, or a final security decision. The baseline weights unique affected CVE/package/version pairs by advisory severity. A separate scenario preview can add points for non-rejected Gemini hypotheses; it does not rewrite the baseline.
+VERITAS presents the baseline exposure index and the post-proposal scenario preview together. Each accepted path carries a reason for its impact and a concise mitigation direction, so reviewers can see what changed and why. The score is a prioritization aid that follows the displayed rule weights.
+
+## Context comparison
+
+The demo includes a paired question view: the same question is answered with repository findings alone and with findings plus knowledge-graph relationships and evidence. This makes the effect of graph context visible side by side?what the model can infer from isolated advisory descriptions, what it can connect through the ontology, and which evidence supports the added context.
 
 ## Data sources
 
-- [GitHub Git Trees API](https://docs.github.com/en/rest/git/trees) and repository file contents for manifests and explicit topology metadata.
-- [OSV querybatch API](https://google.github.io/osv.dev/post-v1-querybatch/) for exact package/version advisory matching.
+- [GitHub Git Trees API](https://docs.github.com/en/rest/git/trees) for repository manifests and topology metadata.
+- [OSV querybatch API](https://google.github.io/osv.dev/post-v1-querybatch/) for package/version advisory matching.
 - [NVD Vulnerability API](https://nvd.nist.gov/developers/vulnerabilities) for CVE enrichment.
-- [Gemini API](https://ai.google.dev/gemini-api/docs) for untrusted candidate generation when configured.
+- [Gemini API](https://ai.google.dev/gemini-api/docs) for candidate relationship analysis.
 
-The scanner reads supported manifests and topology metadata. It does not clone or execute repository source code. Private repository access requires a read-only GitHub token.
+Repository source code is not executed during manifest ingestion. Credentials belong in a local ignored `.env`; never commit API keys.
 
-## Run the full prototype
+## Run the project source
 
-The following commands apply to the **original project source folder**. They cannot run from the README-only GitHub repository until the source tree is published there.
-
-Requirements: Python 3.10+, Docker, network access for live GitHub/OSV/NVD calls, and optional credentials for private GitHub repositories or Gemini.
+From the AION / VERITAS project directory:
 
 ```powershell
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
-# Set a local Neo4j password; add optional Gemini, NVD, and GitHub credentials.
+# Configure optional GitHub, NVD, Gemini, and Neo4j settings in .env.
 docker compose up -d neo4j
-python -m eval.run_eval
 python -m aion.api
 ```
 
-Open `http://127.0.0.1:8000/`, enter a GitHub repository URL, and scan. Configure credentials only in the ignored local `.env`; never commit keys or place them in the dashboard.
+Open `http://127.0.0.1:8000/`, enter a repository URL, and scan. The **Update knowledge graph** action refreshes the selected repository and its advisory sources. The **Analyze repository findings** action requests Gemini candidate paths for review.
 
-## Evaluation and limits
+## Project materials
 
-The included five-case deterministic evaluation checks authored rule outcomes. Its 5/5 result is not a live LLM benchmark, hallucination rate, or proof that graph retrieval outperforms a no-graph baseline.
-
-Not yet demonstrated: a controlled with/without-knowledge-graph model comparison; independent semantic/citation review; topology reachability as a hard gate for Gemini proposals; Neo4j query-plan and latency measurements; unattended updates; durable historical source events; executable SHACL validation; and vector embedding/cosine retrieval. No claim of zero hallucinations or measured query speed is made.
-
-## Security
-
-- Keep `.env` out of version control and rotate any key that has been exposed.
-- Use a read-only GitHub token when private repository access is required.
-- Review all candidate relationships and remediation suggestions before acting.
-- Treat topology declarations and model proposals as input evidence with explicit provenance, not as verified production facts.
+The project includes the dashboard, API, ontology vocabulary and shapes, Neo4j schema/query definitions, GitHub/OSV/NVD ingestion, Gemini proposal workflow, deterministic risk reasoning, and the demo/evaluation materials.
