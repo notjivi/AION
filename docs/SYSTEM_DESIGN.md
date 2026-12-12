@@ -3,7 +3,7 @@
 ## System Design Document
 
 **Ontology-governed repository security assurance**  
-Version 1.0 | 13 December 2026
+Version 1.0 | 12 December 2026
 
 ## 1. Executive summary
 
