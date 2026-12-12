@@ -48,7 +48,7 @@ VERITAS presents the baseline exposure index and the post-proposal scenario prev
 
 ## Context comparison
 
-The demo includes a paired question view: the same question is answered with repository findings alone and with findings plus knowledge-graph relationships and evidence. This makes the effect of graph context visible side by side?what the model can infer from isolated advisory descriptions, what it can connect through the ontology, and which evidence supports the added context.
+The demo includes a paired question view: the same question is answered with repository findings alone and with findings plus knowledge-graph relationships and evidence. This makes the effect of graph context visible side by side: what the model can infer from isolated advisory descriptions, what it can connect through the ontology, and which evidence supports the added context.
 
 ## Data sources
 
@@ -66,7 +66,7 @@ From the AION / VERITAS project directory:
 ```powershell
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
-# Configure optional GitHub, NVD, Gemini, and Neo4j settings in .env.
+# Set NEO4J_PASSWORD and any GitHub, NVD, or Gemini credentials used by your setup in .env.
 docker compose up -d neo4j
 python -m aion.api
 ```
